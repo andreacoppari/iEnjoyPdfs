@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Split PDFs</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<link rel="stylesheet" href="/static/css/styles.css">
+</head>
+
+<body class="bg-gray-100 flex flex-col items-center p-10">
+
+<a href="index.html" class="mb-6 text-blue-600">← Home</a>
+
+<h1 class="text-3xl font-bold mb-6">Split PDF</h1>
+
+<div class="bg-white p-6 rounded shadow w-3/4 max-w-5xl">
+
+<div 
+id="drop-area"
+class="border-2 border-dashed border-gray-400 p-10 text-center rounded cursor-pointer">
+
+<p class="text-gray-600">
+Drag & drop files here or click to upload
+</p>
+
+<input id="fileElem" type="file" hidden>
+
+</div>
+
+<div id="fileList" class="mt-4"></div>
+<div id="preview" class="mt-4"></div>
+
+<!-- <input 
+id="pages"
+placeholder="Pages to extract (example: 0,2,3)"
+class="border p-2 rounded w-full mt-4"
+/> -->
+
+<div id="selectedPagesDisplay" class="mt-2 text-gray-700 font-semibold">
+Selected pages: None
+</div>
+
+<button id="splitBtn"
+class="bg-green-600 text-white px-4 py-2 rounded w-full mt-4">
+Split PDF
+</button>
+
+<div id="result" class="mt-4"></div>
+
+</div>
+
+<script>
+
+document.getElementById("splitBtn").onclick = async ()=>{
+
+const files = getFiles()
+
+if(!files.length) return alert("Upload a PDF")
+
+const pages = document.getElementById("pages").value
+
+const formData = new FormData()
+
+formData.append("file",files[0])
+formData.append("pages",pages)
+
+const data = await upload("/tools/split",formData)
+
+showDownload(document.getElementById("result"),data,"green")
+
+}
+</script>
+
+</body>
+<script src="js/uploader.js"></script>
+<script src="js/pdfPreviewSplit.js"></script>
+<script src="js/api.js"></script>
+</html>

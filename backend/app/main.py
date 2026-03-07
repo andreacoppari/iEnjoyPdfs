@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .api import merge, download, pdf_to_jpg, split
+from .api import jpg_to_pdf, merge, download, pdf_to_jpg, split
 
 app = FastAPI(title="iEnjoyPdfs API")
 
@@ -18,6 +18,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(jpg_to_pdf.router, prefix="/tools")
 app.include_router(merge.router, prefix="/tools")
 app.include_router(pdf_to_jpg.router, prefix="/tools")
 app.include_router(split.router, prefix="/tools")

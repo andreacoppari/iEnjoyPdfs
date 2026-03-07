@@ -1,0 +1,9 @@
+#preview canvas:hover {
+  transform: scale(1.05);
+  transition: 0.2s;
+  cursor: pointer;
+}
+
+#preview canvas.selected {
+  border: 2px solid #e5322d;
+}

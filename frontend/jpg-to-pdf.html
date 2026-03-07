@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>JPG → PDF</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<link rel="stylesheet" href="/static/css/styles.css">
+</head>
+
+<body class="bg-gray-100 flex flex-col items-center p-10">
+
+<a href="index.html" class="mb-6 text-blue-600">← Home</a>
+
+<h1 class="text-3xl font-bold mb-6">JPG → PDF</h1>
+
+<div class="bg-white p-6 rounded shadow w-3/4 max-w-5xl">
+
+<div 
+id="drop-area"
+class="border-2 border-dashed border-gray-400 p-10 text-center rounded cursor-pointer">
+
+<p class="text-gray-600">
+Drag & drop files here or click to upload
+</p>
+
+<input id="fileElem" type="file" hidden>
+
+</div>
+
+<div id="preview" class="mt-4 grid grid-cols-4 gap-4"></div>
+
+<button id="convertBtn"
+class="bg-purple-600 text-white px-4 py-2 rounded w-full">
+Convert
+</button>
+
+<div id="fileList" class="mt-4"></div>
+<div id="result" class="mt-4"></div>
+
+</div>
+
+<script src="js/uploader.js"></script>
+<script src="js/pdfPreview.js"></script>
+<script src="js/api.js"></script>
+
+<script>
+
+document.getElementById("convertBtn").onclick = async () => {
+
+const files = getFiles()
+
+if(!files.length) return alert("Select images")
+
+const formData = new FormData()
+
+for(const f of files)
+formData.append("files",f)
+
+const data = await upload("/tools/jpg-to-pdf",formData)
+
+showDownload(document.getElementById("result"),data,"red")
+
+}
+
+</script>
+
+<script>
+
+(() => {
+  const dropArea = document.getElementById("drop-area");
+  const fileElem = document.getElementById("fileElem");
+  const preview = document.getElementById("preview");
+  const result = document.getElementById("result");
+
+  let uploadedFiles = [];
+
+  fileElem.addEventListener("change", (e) => handleFiles(e.target.files));
+
+  function handleFiles(files) {
+    uploadedFiles = Array.from(files);
+    renderPreview(uploadedFiles);
+  }
+
+  function renderPreview(files) {
+    preview.innerHTML = "";
+    files.forEach((file, idx) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "relative border rounded shadow p-1 cursor-move";
+        const img = document.createElement("img");
+        img.src = e.target.result;
+        img.className = "w-full h-auto rounded";
+        wrapper.appendChild(img);
+        preview.appendChild(wrapper);
+      };
+      reader.readAsDataURL(file);
+    });
+
+}
+})();
+
+</script>
+
+</body>
+</html>
